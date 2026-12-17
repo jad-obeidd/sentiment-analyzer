@@ -1,25 +1,31 @@
+/* A reading instrument: plain paper, black ink, and one scale that runs
+   from negative (red) through neutral (grey) to positive (green). */
 :root {
-  --bg: #f5f6fa;
-  --card: #ffffff;
-  --text: #1d2433;
-  --muted: #6b7385;
-  --border: #e3e6ee;
-  --accent: #4f46e5;
-  --positive: #16a34a;
-  --negative: #dc2626;
-  --neutral: #64748b;
-  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: var(--text);
+  --bg: #eceef0;
+  --paper: #ffffff;
+  --ink: #16191d;
+  --muted: #5f666d;
+  --rule: #d3d7db;
+  --positive: #2f7d55;
+  --negative: #c2412d;
+  --neutral: #8b9298;
+  --serif: 'Source Serif 4', Georgia, serif;
+  font-family: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink);
   background: var(--bg);
+  line-height: 1.5;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #11131a;
-    --card: #1a1d27;
-    --text: #e7e9f0;
-    --muted: #9aa1b2;
-    --border: #2a2f3d;
+    --bg: #121417;
+    --paper: #1b1e22;
+    --ink: #eceef0;
+    --muted: #a2a9b0;
+    --rule: #30353b;
+    --positive: #4fae7d;
+    --negative: #e0644f;
+    --neutral: #8b9298;
   }
 }
 
@@ -39,5 +45,10 @@ button {
 
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 0.55;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }

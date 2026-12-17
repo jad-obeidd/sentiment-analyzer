@@ -1,101 +1,120 @@
 <script>
   let { result } = $props();
 
-  const EMOJI = { POSITIVE: '😊', NEGATIVE: '😞', NEUTRAL: '😐' };
-  const BARS = [
-    ['Positive', 'positive', 'pos'],
-    ['Neutral', 'neutral', 'neu'],
-    ['Negative', 'negative', 'neg'],
-  ];
+  const NAMES = { POSITIVE: 'Positive', NEGATIVE: 'Negative', NEUTRAL: 'Neutral' };
   const pct = (v) => `${Math.round(v * 100)}%`;
   const topIsNeutral = $derived(result.neutral >= result.positive && result.neutral >= result.negative);
+  // Needle position on the scale: 0% = fully negative, 50% = balanced, 100% = fully positive.
+  const lean = $derived(50 + (result.positive - result.negative) * 50);
 </script>
 
 <div class="result {result.label.toLowerCase()}">
   <div class="headline">
-    <span class="emoji">{EMOJI[result.label]}</span>
-    <div>
-      <div class="label">{result.label}</div>
-      <div class="confidence">Model confidence {pct(result.confidence)}</div>
-    </div>
+    <span class="label">{NAMES[result.label]}</span>
+    <span class="confidence">{pct(result.confidence)} confidence</span>
   </div>
-  <div class="bars">
-    {#each BARS as [name, key, cls]}
-      <div class="bar-row">
-        <span>{name}</span>
-        <div class="bar"><div class="fill {cls}" style="width: {pct(result[key])}"></div></div>
-        <span class="value">{pct(result[key])}</span>
-      </div>
-    {/each}
+
+  <div class="gauge" role="img" aria-label="Sentiment scale, needle at {Math.round(lean)} of 100">
+    <div class="scale"></div>
+    <div class="needle" style="left: {lean}%"></div>
   </div>
+  <div class="ends"><span>Negative</span><span>Neutral</span><span>Positive</span></div>
+
+  <dl class="split">
+    <div><dt>Positive</dt><dd>{pct(result.positive)}</dd></div>
+    <div><dt>Neutral</dt><dd>{pct(result.neutral)}</dd></div>
+    <div><dt>Negative</dt><dd>{pct(result.negative)}</dd></div>
+  </dl>
+
   {#if result.label === 'NEUTRAL' && !topIsNeutral}
-    <p class="note">The model's lean was too weak to count as real sentiment, so this is reported as neutral.</p>
+    <p class="note">The model leaned one way, but not strongly enough to count as real sentiment, so this is reported as neutral.</p>
   {/if}
 </div>
 
 <style>
   .result {
-    margin-top: 18px;
-    padding: 16px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    border-left: 6px solid var(--neutral);
-  }
-  .result.positive {
-    border-left-color: var(--positive);
-  }
-  .result.negative {
-    border-left-color: var(--negative);
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 2px solid var(--ink);
   }
   .headline {
     display: flex;
-    align-items: center;
+    align-items: baseline;
+    justify-content: space-between;
     gap: 12px;
-    margin-bottom: 12px;
-  }
-  .emoji {
-    font-size: 2rem;
+    margin-bottom: 16px;
   }
   .label {
+    font-family: var(--serif);
     font-weight: 700;
-    font-size: 1.2rem;
+    font-size: 2.4rem;
+    line-height: 1;
+  }
+  .positive .label {
+    color: var(--positive);
+  }
+  .negative .label {
+    color: var(--negative);
+  }
+  .neutral .label {
+    color: var(--muted);
   }
   .confidence,
-  .note {
+  .note,
+  .ends {
     color: var(--muted);
     font-size: 0.85rem;
   }
-  .note {
-    margin: 10px 0 0;
+  .gauge {
+    position: relative;
+    height: 22px;
   }
-  .bar-row {
+  .scale {
+    position: absolute;
+    inset: 7px 0;
+    background: linear-gradient(90deg, var(--negative), var(--neutral) 50%, var(--positive));
+  }
+  .needle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    margin-left: -2px;
+    background: var(--ink);
+    box-shadow: 0 0 0 2px var(--paper);
+    transition: left 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .needle {
+      transition: none;
+    }
+  }
+  .ends {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+  }
+  .split {
     display: grid;
-    grid-template-columns: 70px 1fr 44px;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.85rem;
-    margin: 6px 0;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 18px 0 0;
+    border-top: 1px solid var(--rule);
   }
-  .bar {
-    height: 8px;
-    border-radius: 999px;
-    background: var(--border);
-    overflow: hidden;
+  .split div {
+    padding-top: 10px;
   }
-  .fill {
-    height: 100%;
-    transition: width 0.4s ease;
+  .split dt {
+    color: var(--muted);
+    font-size: 0.8rem;
   }
-  .fill.pos {
-    background: var(--positive);
+  .split dd {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 1.35rem;
+    font-variant-numeric: tabular-nums;
   }
-  .fill.neg {
-    background: var(--negative);
-  }
-  .fill.neu {
-    background: var(--neutral);
-  }
-  .value {
-    text-align: right;
+  .note {
+    margin: 14px 0 0;
   }
 </style>

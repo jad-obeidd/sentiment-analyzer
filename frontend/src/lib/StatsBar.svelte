@@ -2,19 +2,16 @@
   let { stats } = $props();
 
   const LABELS = [
-    ['POSITIVE', 'Positive', 'var(--positive)'],
-    ['NEUTRAL', 'Neutral', 'var(--neutral)'],
     ['NEGATIVE', 'Negative', 'var(--negative)'],
+    ['NEUTRAL', 'Neutral', 'var(--neutral)'],
+    ['POSITIVE', 'Positive', 'var(--positive)'],
   ];
 </script>
 
 <section class="stats">
-  <div class="total">
-    <strong>{stats.total}</strong>
-    <span>texts analyzed</span>
-  </div>
+  <p class="total"><strong>{stats.total}</strong> texts analyzed so far</p>
   {#if stats.total}
-    <div class="stack" role="img" aria-label="Distribution of sentiment labels">
+    <div class="stack" role="img" aria-label="Share of each sentiment label">
       {#each LABELS as [key, , color]}
         {#if stats.counts[key]}
           <div style="flex: {stats.counts[key]}; background: {color}"></div>
@@ -31,39 +28,35 @@
 
 <style>
   .stats {
-    margin-top: 20px;
-    padding: 16px 20px;
-    border-radius: 14px;
-    background: var(--card);
-    border: 1px solid var(--border);
+    margin-top: 28px;
+  }
+  .total {
+    margin: 0 0 8px;
+    color: var(--muted);
   }
   .total strong {
-    font-size: 1.4rem;
-    margin-right: 6px;
-  }
-  .total span,
-  .legend {
-    color: var(--muted);
-    font-size: 0.85rem;
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    color: var(--ink);
+    margin-right: 4px;
   }
   .stack {
     display: flex;
     gap: 2px;
-    height: 10px;
-    border-radius: 999px;
-    overflow: hidden;
-    margin: 10px 0;
+    height: 8px;
+    margin-bottom: 8px;
   }
   .legend {
     display: flex;
-    gap: 16px;
+    gap: 18px;
     flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 0.85rem;
   }
   .legend i {
     display: inline-block;
     width: 10px;
     height: 10px;
-    border-radius: 3px;
     margin-right: 6px;
     vertical-align: -1px;
   }

@@ -6,7 +6,7 @@ A web app that classifies the sentiment of any text as **Positive**, **Negative*
 
 ## Screenshot
 
-![A review classified as positive with 98% confidence, with the probability split and history statistics](docs/screenshots/analyzer.png)
+![A review classified as positive with 98% confidence on the sentiment scale, with the probability split, running totals and history](docs/screenshots/analyzer.png)
 
 ## Features
 
@@ -99,4 +99,4 @@ curl -X POST http://127.0.0.1:5000/api/analyze -H "Content-Type: application/jso
 
 ## Author
 
-**Jad Obeid** — [LinkedIn](https://www.linkedin.com/in/jad-obeid-dev) · [GitHub](https://github.com/jad-obeidd)
+**Jad Obeid** · [LinkedIn](https://www.linkedin.com/in/jad-obeid-dev) · [GitHub](https://github.com/jad-obeidd)

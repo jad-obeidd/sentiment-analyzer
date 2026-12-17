@@ -65,24 +65,25 @@
 
 <main>
   <header>
-    <h1>🧠 Sentiment Analyzer</h1>
-    <p>Classify any text as positive, negative or neutral with a DistilBERT NLP model.</p>
+    <h1>Sentiment Analyzer</h1>
+    <p>Paste a review, a tweet or a message. A DistilBERT model reads it and says whether it is positive, negative or neutral.</p>
   </header>
 
-  <section class="card">
+  <section class="sheet">
     <form onsubmit={submit}>
-      <label for="text">Text to analyze</label>
-      <textarea id="text" bind:value={text} maxlength={MAX} rows="5" placeholder="Type or paste a review, tweet or message…"></textarea>
+      <label for="text">Text</label>
+      <textarea id="text" bind:value={text} maxlength={MAX} rows="5" placeholder="Type or paste some text…"></textarea>
       <div class="row">
         <div class="examples">
+          <span class="muted small">Try:</span>
           {#each EXAMPLES as example}
-            <button type="button" class="chip" onclick={() => (text = example)}>{example.slice(0, 28)}…</button>
+            <button type="button" class="link" onclick={() => (text = example)}>{example.slice(0, 30)}…</button>
           {/each}
         </div>
-        <span class="count">{text.length}/{MAX}</span>
+        <span class="count">{text.length} / {MAX}</span>
       </div>
       <button class="primary" disabled={loading || !text.trim()}>
-        {loading ? 'Analyzing…' : 'Analyze sentiment'}
+        {loading ? 'Reading…' : 'Analyze'}
       </button>
     </form>
     {#if error}<p class="error">{error}</p>{/if}
@@ -91,26 +92,26 @@
 
   {#if stats}<StatsBar {stats} />{/if}
 
-  <section class="card">
+  <section class="history">
     <div class="row">
       <h2>History</h2>
-      <div class="filters">
+      <div class="filters" role="group" aria-label="Filter history">
         {#each [['', 'All'], ['POSITIVE', 'Positive'], ['NEGATIVE', 'Negative'], ['NEUTRAL', 'Neutral']] as [value, label]}
-          <button class="chip" class:active={filter === value} onclick={() => setFilter(value)}>{label}</button>
+          <button class="tab" class:active={filter === value} aria-pressed={filter === value} onclick={() => setFilter(value)}>{label}</button>
         {/each}
-        {#if history.length}<button class="chip danger" onclick={clearAll}>Clear all</button>{/if}
+        {#if history.length}<button class="link danger" onclick={clearAll}>Clear all</button>{/if}
       </div>
     </div>
     {#if history.length === 0}
-      <p class="muted">No analyses yet.</p>
+      <p class="muted">Nothing analyzed yet. Results you run above are saved here.</p>
     {:else}
       <ul>
         {#each history as item (item.id)}
           <li>
-            <span class="badge {item.label.toLowerCase()}">{item.label}</span>
+            <span class="mark {item.label.toLowerCase()}" title={item.label}></span>
             <span class="text">{item.text}</span>
             <span class="muted small">{Math.round(item.confidence * 100)}%</span>
-            <button class="icon" aria-label="Delete" onclick={() => remove(item.id)}>✕</button>
+            <button class="link" aria-label="Delete this analysis" onclick={() => remove(item.id)}>Delete</button>
           </li>
         {/each}
       </ul>
@@ -120,23 +121,30 @@
 
 <style>
   main {
-    max-width: 760px;
+    max-width: 720px;
     margin: 0 auto;
-    padding: 32px 16px 64px;
+    padding: 48px 20px 72px;
   }
   header h1 {
-    margin: 0 0 4px;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 2.6rem;
+    line-height: 1.05;
+    margin: 0 0 8px;
+  }
+  header p {
+    margin: 0;
+    max-width: 56ch;
   }
   header p,
   .muted {
     color: var(--muted);
   }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 20px;
-    margin-top: 20px;
+  .sheet {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 24px;
+    margin-top: 28px;
   }
   label {
     font-weight: 600;
@@ -146,12 +154,17 @@
   textarea {
     width: 100%;
     font: inherit;
-    padding: 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--text);
+    font-size: 1.05rem;
+    padding: 12px 0;
+    border: 0;
+    border-bottom: 2px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
     resize: vertical;
+  }
+  textarea:focus {
+    outline: none;
+    border-bottom-color: var(--ink);
   }
   .row {
     display: flex;
@@ -159,61 +172,79 @@
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
-    margin: 10px 0;
+    margin: 12px 0;
   }
   .row h2 {
     margin: 0;
-    font-size: 1.1rem;
+    font-family: var(--serif);
+    font-size: 1.5rem;
   }
   .examples,
   .filters {
     display: flex;
-    gap: 6px;
+    align-items: center;
+    gap: 4px 12px;
     flex-wrap: wrap;
   }
-  .chip {
-    border: 1px solid var(--border);
-    background: transparent;
-    color: var(--text);
-    border-radius: 999px;
-    padding: 4px 12px;
-    font-size: 0.8rem;
+  .link {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--ink);
+    font-size: 0.85rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--rule);
   }
-  .chip.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: white;
+  .link:hover {
+    text-decoration-color: var(--ink);
   }
-  .chip.danger {
+  .link.danger {
     color: var(--negative);
+  }
+  .tab {
+    border: 0;
+    background: none;
+    padding: 4px 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+  }
+  .tab.active {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
   }
   .count,
   .small {
     font-size: 0.8rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
   }
   .primary {
-    width: 100%;
-    padding: 12px;
+    padding: 12px 28px;
     border: 0;
-    border-radius: 10px;
-    background: var(--accent);
-    color: white;
+    background: var(--ink);
+    color: var(--paper);
     font-weight: 600;
   }
   .error {
     color: var(--negative);
   }
+  .history {
+    margin-top: 36px;
+  }
   ul {
     list-style: none;
     padding: 0;
     margin: 0;
+    border-top: 2px solid var(--ink);
   }
   li {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 0;
-    border-top: 1px solid var(--border);
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
   }
   .text {
     flex: 1;
@@ -221,25 +252,18 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .badge {
-    font-size: 0.7rem;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 6px;
-    color: white;
+  .mark {
+    width: 4px;
+    align-self: stretch;
+    flex: none;
   }
-  .badge.positive {
+  .mark.positive {
     background: var(--positive);
   }
-  .badge.negative {
+  .mark.negative {
     background: var(--negative);
   }
-  .badge.neutral {
+  .mark.neutral {
     background: var(--neutral);
-  }
-  .icon {
-    border: 0;
-    background: none;
-    color: var(--muted);
   }
 </style>
